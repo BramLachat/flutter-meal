@@ -187,6 +187,8 @@ class _MyHomePageState extends State<MyHomePage> {
 class _MealTile extends StatelessWidget {
   const _MealTile({required this.name, this.onTap});
 
+  static const double width = 160;
+
   final String name;
   final VoidCallback? onTap;
 
@@ -196,7 +198,7 @@ class _MealTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return SizedBox(
-      width: 160,
+      width: width,
       height: 180,
       child: Card(
         margin: EdgeInsets.zero,
@@ -249,22 +251,52 @@ class MealOptionsPage extends StatelessWidget {
     'Naar Huis',
   ];
 
+  static const double _spacing = 16;
+
+  double _tilesWidth(double availableWidth) {
+    const threeWide = _MealTile.width * 3 + _spacing * 2;
+    const twoWide = _MealTile.width * 2 + _spacing;
+    if (availableWidth >= threeWide) return threeWide;
+    if (availableWidth >= twoWide) return twoWide;
+    return availableWidth < _MealTile.width ? availableWidth : _MealTile.width;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 16,
-            runSpacing: 16,
-            children: [
-              for (final option in _options) _MealTile(name: option),
-            ],
-          ),
-        ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final tilesWidth = _tilesWidth(constraints.maxWidth - 32);
+
+          return Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: SizedBox(
+                width: tilesWidth,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: _spacing,
+                      runSpacing: _spacing,
+                      children: [
+                        for (final option in _options) _MealTile(name: option),
+                      ],
+                    ),
+                    const SizedBox(height: 32),
+                    FilledButton.tonalIcon(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.arrow_back),
+                      label: const Text('Terug'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
