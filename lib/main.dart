@@ -54,38 +54,44 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  final int _counter = 0;
+  static const List<String> _mockMeals = [
+    'Margherita Pizza',
+    'Grilled Salmon',
+    'Caesar Salad',
+    'Spaghetti Bolognese',
+    'Chicken Curry',
+    'Vegetable Stir-Fry',
+    'Beef Tacos',
+    'Mushroom Risotto',
+  ];
+
   int _selectedIndex = 0;
+
+  Widget _buildHome(BuildContext context) {
+    final topPadding = MediaQuery.sizeOf(context).height * 0.05;
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.only(
+        top: topPadding,
+        left: 16,
+        right: 16,
+        bottom: 16,
+      ),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 16,
+          runSpacing: 16,
+          children: [for (final name in _mockMeals) _MealTile(name: name)],
+        ),
+      ),
+    );
+  }
 
   Widget _buildBody(BuildContext context) {
     return switch (_selectedIndex) {
-      0 => Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many bram:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
-      ),
+      0 => _buildHome(context),
       1 => const Center(child: Text('Settings')),
       _ => const Center(child: Text('About')),
     };
@@ -135,6 +141,58 @@ class _MyHomePageState extends State<MyHomePage> {
         ],
       ),
       body: _buildBody(context),
+    );
+  }
+}
+
+class _MealTile extends StatelessWidget {
+  const _MealTile({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return SizedBox(
+      width: 160,
+      height: 180,
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              flex: 2,
+              child: ColoredBox(
+                color: colorScheme.surfaceContainerHighest,
+                child: Icon(
+                  Icons.image_outlined,
+                  size: 40,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            Expanded(
+              flex: 1,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Center(
+                  child: Text(
+                    name,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.titleSmall,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
