@@ -92,8 +92,7 @@ class _MyHomePageState extends State<MyHomePage> {
   Widget _buildBody(BuildContext context) {
     return switch (_selectedIndex) {
       0 => _buildHome(context),
-      1 => const Center(child: Text('Settings')),
-      _ => const Center(child: Text('About')),
+      _ => const Center(child: Text('Kleuters')),
     };
   }
 
@@ -129,14 +128,9 @@ class _MyHomePageState extends State<MyHomePage> {
             label: Text('Home'),
           ),
           const NavigationDrawerDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: Text('Settings'),
-          ),
-          const NavigationDrawerDestination(
-            icon: Icon(Icons.info_outline),
-            selectedIcon: Icon(Icons.info),
-            label: Text('About'),
+            icon: Icon(Icons.groups_outlined),
+            selectedIcon: Icon(Icons.groups),
+            label: Text('Kleuters'),
           ),
         ],
       ),
