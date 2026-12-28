@@ -54,7 +54,7 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  static const List<String> _mockMeals = [
+  final List<String> _mockMeals = [
     'Margherita Pizza',
     'Grilled Salmon',
     'Caesar Salad',
@@ -66,6 +66,19 @@ class _MyHomePageState extends State<MyHomePage> {
   ];
 
   int _selectedIndex = 0;
+
+  Future<void> _editMeal(BuildContext context, int index) async {
+    final updatedName = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => EditMealPage(initialName: _mockMeals[index]),
+      ),
+    );
+    if (updatedName != null && mounted) {
+      setState(() {
+        _mockMeals[index] = updatedName;
+      });
+    }
+  }
 
   Widget _buildHome(BuildContext context) {
     final topPadding = MediaQuery.sizeOf(context).height * 0.05;
@@ -89,10 +102,28 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
+  Widget _buildKleuters(BuildContext context) {
+    return SafeArea(
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        itemCount: _mockMeals.length,
+        separatorBuilder: (_, _) => const Divider(height: 1),
+        itemBuilder: (context, index) {
+          return ListTile(
+            leading: const Icon(Icons.image_outlined),
+            title: Text(_mockMeals[index]),
+            trailing: const Icon(Icons.edit_outlined),
+            onTap: () => _editMeal(context, index),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _buildBody(BuildContext context) {
     return switch (_selectedIndex) {
       0 => _buildHome(context),
-      _ => const Center(child: Text('Kleuters')),
+      _ => _buildKleuters(context),
     };
   }
 
@@ -185,6 +216,77 @@ class _MealTile extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class EditMealPage extends StatefulWidget {
+  const EditMealPage({super.key, required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<EditMealPage> createState() => _EditMealPageState();
+}
+
+class _EditMealPageState extends State<EditMealPage> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    if (_formKey.currentState?.validate() ?? false) {
+      Navigator.of(context).pop(_controller.text.trim());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Edit meal')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                controller: _controller,
+                autofocus: true,
+                textInputAction: TextInputAction.done,
+                decoration: const InputDecoration(
+                  labelText: 'Name',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Name cannot be empty';
+                  }
+                  return null;
+                },
+                onFieldSubmitted: (_) => _save(),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: _save,
+                child: const Text('Save'),
+              ),
+            ],
+          ),
         ),
       ),
     );
