@@ -80,6 +80,14 @@ class _MyHomePageState extends State<MyHomePage> {
     }
   }
 
+  void _openMealOptions(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const MealOptionsPage(),
+      ),
+    );
+  }
+
   Widget _buildHome(BuildContext context) {
     final topPadding = MediaQuery.sizeOf(context).height * 0.05;
 
@@ -96,7 +104,13 @@ class _MyHomePageState extends State<MyHomePage> {
           alignment: WrapAlignment.center,
           spacing: 16,
           runSpacing: 16,
-          children: [for (final name in _mockMeals) _MealTile(name: name)],
+          children: [
+            for (final name in _mockMeals)
+              _MealTile(
+                name: name,
+                onTap: () => _openMealOptions(context),
+              ),
+          ],
         ),
       ),
     );
@@ -171,9 +185,10 @@ class _MyHomePageState extends State<MyHomePage> {
 }
 
 class _MealTile extends StatelessWidget {
-  const _MealTile({required this.name});
+  const _MealTile({required this.name, this.onTap});
 
   final String name;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -186,36 +201,69 @@ class _MealTile extends StatelessWidget {
       child: Card(
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              flex: 2,
-              child: ColoredBox(
-                color: colorScheme.surfaceContainerHighest,
-                child: Icon(
-                  Icons.image_outlined,
-                  size: 40,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-            Expanded(
-              flex: 1,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Center(
-                  child: Text(
-                    name,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.titleSmall,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                flex: 2,
+                child: ColoredBox(
+                  color: colorScheme.surfaceContainerHighest,
+                  child: Icon(
+                    Icons.image_outlined,
+                    size: 40,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
-            ),
-          ],
+              Expanded(
+                flex: 1,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Center(
+                    child: Text(
+                      name,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.titleSmall,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class MealOptionsPage extends StatelessWidget {
+  const MealOptionsPage({super.key});
+
+  static const List<String> _options = [
+    'Warme Maaltijd',
+    'Botherhammen',
+    'Naar Huis',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 16,
+            runSpacing: 16,
+            children: [
+              for (final option in _options) _MealTile(name: option),
+            ],
+          ),
         ),
       ),
     );
