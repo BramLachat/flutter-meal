@@ -80,10 +80,10 @@ class _MyHomePageState extends State<MyHomePage> {
     }
   }
 
-  void _openMealOptions(BuildContext context) {
+  void _openMealOptions(BuildContext context, String mealName) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => const MealOptionsPage(),
+        builder: (_) => MealOptionsPage(mealName: mealName),
       ),
     );
   }
@@ -108,7 +108,7 @@ class _MyHomePageState extends State<MyHomePage> {
             for (final name in _mockMeals)
               _MealTile(
                 name: name,
-                onTap: () => _openMealOptions(context),
+                onTap: () => _openMealOptions(context, name),
               ),
           ],
         ),
@@ -243,7 +243,9 @@ class _MealTile extends StatelessWidget {
 }
 
 class MealOptionsPage extends StatelessWidget {
-  const MealOptionsPage({super.key});
+  const MealOptionsPage({super.key, required this.mealName});
+
+  final String mealName;
 
   static const List<String> _options = [
     'Warme Maaltijd',
@@ -263,6 +265,9 @@ class MealOptionsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
       body: LayoutBuilder(
         builder: (context, constraints) {
@@ -277,6 +282,22 @@ class MealOptionsPage extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 16,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        mealName,
+                        textAlign: TextAlign.center,
+                        style: textTheme.titleMedium,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
                     Wrap(
                       alignment: WrapAlignment.center,
                       spacing: _spacing,
