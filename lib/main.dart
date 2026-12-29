@@ -317,6 +317,7 @@ class _MyHomePageState extends State<MyHomePage> {
                                 ? null
                                 : TextStyle(
                                     color: colorScheme.onErrorContainer,
+                                    fontWeight: FontWeight.bold,
                                   ),
                           ),
                         ),
@@ -332,6 +333,7 @@ class _MyHomePageState extends State<MyHomePage> {
                                 : TextStyle(
                                     color: colorScheme.error,
                                     fontStyle: FontStyle.italic,
+                                    fontWeight: FontWeight.bold,
                                   ),
                           ),
                         ),
