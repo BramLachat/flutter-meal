@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'widgets/image_text_tile.dart';
+
 void main() {
   runApp(const MyApp());
 }
@@ -153,7 +155,7 @@ class _MyHomePageState extends State<MyHomePage> {
           runSpacing: 16,
           children: [
             for (var i = 0; i < _mockSchoolChildren.length; i++)
-              _ImageTextTile(
+              ImageTextTile(
                 name: _mockSchoolChildren[i],
                 // TODO @Bram: Comparing indexes here doesn't feel like a good approach
                 isCompleted: _completedMealOptions.containsKey(i),
@@ -428,90 +430,6 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 }
 
-class _ImageTextTile extends StatelessWidget {
-  const _ImageTextTile({
-    required this.name,
-    this.onTap,
-    this.isCompleted = false,
-  });
-
-  static const double width = 160;
-
-  final String name;
-  final VoidCallback? onTap;
-  final bool isCompleted;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return SizedBox(
-      width: width,
-      height: 180,
-      child: Card(
-        margin: EdgeInsets.zero,
-        elevation: isCompleted ? 0 : null,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: isCompleted ? null : onTap,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                flex: 2,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    ColoredBox(
-                      color: colorScheme.surfaceContainerHighest,
-                      child: Opacity(
-                        opacity: isCompleted ? 0.45 : 1,
-                        child: Icon(
-                          Icons.image_outlined,
-                          size: 40,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                    if (isCompleted)
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: Icon(
-                          Icons.check_circle,
-                          color: colorScheme.primary,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              Expanded(
-                flex: 1,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Center(
-                    child: Opacity(
-                      opacity: isCompleted ? 0.45 : 1,
-                      child: Text(
-                        name,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.titleSmall,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class MealOptionsPage extends StatelessWidget {
   const MealOptionsPage({super.key, required this.childName});
 
@@ -526,11 +444,11 @@ class MealOptionsPage extends StatelessWidget {
   static const double _spacing = 16;
 
   double _tilesWidth(double availableWidth) {
-    const threeWide = _ImageTextTile.width * 3 + _spacing * 2;
-    const twoWide = _ImageTextTile.width * 2 + _spacing;
+    const threeWide = ImageTextTile.width * 3 + _spacing * 2;
+    const twoWide = ImageTextTile.width * 2 + _spacing;
     if (availableWidth >= threeWide) return threeWide;
     if (availableWidth >= twoWide) return twoWide;
-    return availableWidth < _ImageTextTile.width ? availableWidth : _ImageTextTile.width;
+    return availableWidth < ImageTextTile.width ? availableWidth : ImageTextTile.width;
   }
 
   Future<void> _selectOption(BuildContext context, String option) async {
@@ -571,7 +489,7 @@ class MealOptionsPage extends StatelessWidget {
                       runSpacing: _spacing,
                       children: [
                         for (final option in _options)
-                          _ImageTextTile(
+                          ImageTextTile(
                             name: option,
                             onTap: () => _selectOption(context, option),
                           ),
@@ -639,7 +557,7 @@ class MealConfirmationPage extends StatelessWidget {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _ImageTextTile.width * 2 + 16),
+            constraints: const BoxConstraints(maxWidth: ImageTextTile.width * 2 + 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -649,8 +567,8 @@ class MealConfirmationPage extends StatelessWidget {
                   spacing: 16,
                   runSpacing: 16,
                   children: [
-                    _ImageTextTile(name: childName),
-                    _ImageTextTile(name: mealOption),
+                    ImageTextTile(name: childName),
+                    ImageTextTile(name: mealOption),
                   ],
                 ),
                 const SizedBox(height: 32),
