@@ -331,7 +331,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 );
               },
               icon: const Icon(Icons.check),
-              label: const Text('Bevestig'),
+              label: const Text('Verzenden'),
             ),
           ),
         ],
