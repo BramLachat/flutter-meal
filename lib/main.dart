@@ -125,23 +125,17 @@ class _MyHomePageState extends State<MyHomePage> {
         separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (context, index) {
           return ListTile(
-            leading: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Checkbox(
-                  value: _selectedMeals.contains(index),
-                  onChanged: (checked) {
-                    setState(() {
-                      if (checked ?? false) {
-                        _selectedMeals.add(index);
-                      } else {
-                        _selectedMeals.remove(index);
-                      }
-                    });
-                  },
-                ),
-                const Icon(Icons.image_outlined),
-              ],
+            leading: Checkbox(
+              value: _selectedMeals.contains(index),
+              onChanged: (checked) {
+                setState(() {
+                  if (checked ?? false) {
+                    _selectedMeals.add(index);
+                  } else {
+                    _selectedMeals.remove(index);
+                  }
+                });
+              },
             ),
             title: Text(_mockMeals[index]),
             trailing: const Icon(Icons.edit_outlined),
