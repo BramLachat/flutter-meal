@@ -61,17 +61,20 @@ class ImageTextTile extends StatelessWidget {
               ),
               Expanded(
                 flex: 1,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Center(
-                    child: Opacity(
-                      opacity: isCompleted ? 0.45 : 1,
-                      child: Text(
-                        name,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.titleSmall,
+                child: ColoredBox(
+                  color: const Color.fromRGBO(1, 103, 115, 1),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Center(
+                      child: Opacity(
+                        opacity: isCompleted ? 0.45 : 1,
+                        child: Text(
+                          name,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleSmall,
+                        ),
                       ),
                     ),
                   ),
