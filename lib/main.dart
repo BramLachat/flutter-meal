@@ -75,7 +75,7 @@ class _MyHomePageState extends State<MyHomePage> {
       MaterialPageRoute(
         builder: (_) => const EditMealPage(
           initialName: '',
-          title: 'Add meal',
+          title: 'Kleuter toevoegen',
         ),
       ),
     );
@@ -185,7 +185,7 @@ class _MyHomePageState extends State<MyHomePage> {
                   child: FilledButton.icon(
                     onPressed: () => _addMeal(context),
                     icon: const Icon(Icons.add),
-                    label: const Text('Add item'),
+                    label: const Text('Kleuter toevoegen'),
                   ),
                 ),
                 if (_selectedMeals.isNotEmpty) ...[
@@ -499,7 +499,7 @@ class EditMealPage extends StatefulWidget {
   const EditMealPage({
     super.key,
     required this.initialName,
-    this.title = 'Edit meal',
+    this.title = 'Kleuter bewerken',
   });
 
   final String initialName;
@@ -547,7 +547,7 @@ class _EditMealPageState extends State<EditMealPage> {
                 autofocus: true,
                 textInputAction: TextInputAction.done,
                 decoration: const InputDecoration(
-                  labelText: 'Name',
+                  labelText: 'Naam',
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) {
@@ -561,7 +561,7 @@ class _EditMealPageState extends State<EditMealPage> {
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: _save,
-                child: const Text('Save'),
+                child: const Text('Opslaan'),
               ),
             ],
           ),
