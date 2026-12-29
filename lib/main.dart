@@ -68,7 +68,7 @@ class _MyHomePageState extends State<MyHomePage> {
   final Set<int> _selectedSchoolChildren = {};
   int _selectedIndex = 0;
 
-  Future<void> _addMeal(BuildContext context) async {
+  Future<void> _addSchoolChild(BuildContext context) async {
     final newName = await Navigator.of(context).push<String>(
       MaterialPageRoute(
         builder: (_) => const EditSchoolChildPage(
@@ -94,7 +94,7 @@ class _MyHomePageState extends State<MyHomePage> {
     });
   }
 
-  Future<void> _editMeal(BuildContext context, int index) async {
+  Future<void> _editSchoolChild(BuildContext context, int index) async {
     final updatedName = await Navigator.of(context).push<String>(
       MaterialPageRoute(
         builder: (_) => EditSchoolChildPage(initialName: _mockSchoolChildren[index]),
@@ -107,10 +107,10 @@ class _MyHomePageState extends State<MyHomePage> {
     }
   }
 
-  void _openMealOptions(BuildContext context, String mealName) {
+  void _openMealOptions(BuildContext context, String childName) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => MealOptionsPage(mealName: mealName),
+        builder: (_) => MealOptionsPage(childName: childName),
       ),
     );
   }
@@ -133,7 +133,7 @@ class _MyHomePageState extends State<MyHomePage> {
           runSpacing: 16,
           children: [
             for (final name in _mockSchoolChildren)
-              _MealTile(
+              _ImageTextTile(
                 name: name,
                 onTap: () => _openMealOptions(context, name),
               ),
@@ -169,7 +169,7 @@ class _MyHomePageState extends State<MyHomePage> {
                   ),
                   title: Text(_mockSchoolChildren[index]),
                   trailing: const Icon(Icons.edit_outlined),
-                  onTap: () => _editMeal(context, index),
+                  onTap: () => _editSchoolChild(context, index),
                 );
               },
             ),
@@ -181,7 +181,7 @@ class _MyHomePageState extends State<MyHomePage> {
               children: [
                 Expanded(
                   child: FilledButton.icon(
-                    onPressed: () => _addMeal(context),
+                    onPressed: () => _addSchoolChild(context),
                     icon: const Icon(Icons.add),
                     label: const Text('Kleuter toevoegen'),
                   ),
@@ -267,8 +267,8 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 }
 
-class _MealTile extends StatelessWidget {
-  const _MealTile({required this.name, this.onTap});
+class _ImageTextTile extends StatelessWidget {
+  const _ImageTextTile({required this.name, this.onTap});
 
   static const double width = 160;
 
@@ -326,9 +326,9 @@ class _MealTile extends StatelessWidget {
 }
 
 class MealOptionsPage extends StatelessWidget {
-  const MealOptionsPage({super.key, required this.mealName});
+  const MealOptionsPage({super.key, required this.childName});
 
-  final String mealName;
+  final String childName;
 
   static const List<String> _options = [
     'Warme Maaltijd',
@@ -339,18 +339,18 @@ class MealOptionsPage extends StatelessWidget {
   static const double _spacing = 16;
 
   double _tilesWidth(double availableWidth) {
-    const threeWide = _MealTile.width * 3 + _spacing * 2;
-    const twoWide = _MealTile.width * 2 + _spacing;
+    const threeWide = _ImageTextTile.width * 3 + _spacing * 2;
+    const twoWide = _ImageTextTile.width * 2 + _spacing;
     if (availableWidth >= threeWide) return threeWide;
     if (availableWidth >= twoWide) return twoWide;
-    return availableWidth < _MealTile.width ? availableWidth : _MealTile.width;
+    return availableWidth < _ImageTextTile.width ? availableWidth : _ImageTextTile.width;
   }
 
   void _selectOption(BuildContext context, String option) {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => MealConfirmationPage(
-          mealName: mealName,
+          childName: childName,
           mealOption: option,
         ),
       ),
@@ -373,7 +373,7 @@ class MealOptionsPage extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _MealHeader(mealName: mealName),
+                    _ChildHeader(childName: childName),
                     const SizedBox(height: 24),
                     Wrap(
                       alignment: WrapAlignment.center,
@@ -381,7 +381,7 @@ class MealOptionsPage extends StatelessWidget {
                       runSpacing: _spacing,
                       children: [
                         for (final option in _options)
-                          _MealTile(
+                          _ImageTextTile(
                             name: option,
                             onTap: () => _selectOption(context, option),
                           ),
@@ -404,10 +404,10 @@ class MealOptionsPage extends StatelessWidget {
   }
 }
 
-class _MealHeader extends StatelessWidget {
-  const _MealHeader({required this.mealName});
+class _ChildHeader extends StatelessWidget {
+  const _ChildHeader({required this.childName});
 
-  final String mealName;
+  final String childName;
 
   @override
   Widget build(BuildContext context) {
@@ -424,7 +424,7 @@ class _MealHeader extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        mealName,
+        childName,
         textAlign: TextAlign.center,
         style: textTheme.titleMedium,
       ),
@@ -435,11 +435,11 @@ class _MealHeader extends StatelessWidget {
 class MealConfirmationPage extends StatelessWidget {
   const MealConfirmationPage({
     super.key,
-    required this.mealName,
+    required this.childName,
     required this.mealOption,
   });
 
-  final String mealName;
+  final String childName;
   final String mealOption;
 
   @override
@@ -449,7 +449,7 @@ class MealConfirmationPage extends StatelessWidget {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _MealTile.width * 2 + 16),
+            constraints: const BoxConstraints(maxWidth: _ImageTextTile.width * 2 + 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -459,8 +459,8 @@ class MealConfirmationPage extends StatelessWidget {
                   spacing: 16,
                   runSpacing: 16,
                   children: [
-                    _MealTile(name: mealName),
-                    _MealTile(name: mealOption),
+                    _ImageTextTile(name: childName),
+                    _ImageTextTile(name: mealOption),
                   ],
                 ),
                 const SizedBox(height: 32),
