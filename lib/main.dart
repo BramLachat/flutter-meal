@@ -68,6 +68,22 @@ class _MyHomePageState extends State<MyHomePage> {
   final Set<int> _selectedMeals = {};
   int _selectedIndex = 0;
 
+  Future<void> _addMeal(BuildContext context) async {
+    final newName = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => const EditMealPage(
+          initialName: '',
+          title: 'Add meal',
+        ),
+      ),
+    );
+    if (newName != null && mounted) {
+      setState(() {
+        _mockMeals.add(newName);
+      });
+    }
+  }
+
   Future<void> _editMeal(BuildContext context, int index) async {
     final updatedName = await Navigator.of(context).push<String>(
       MaterialPageRoute(
@@ -119,29 +135,45 @@ class _MyHomePageState extends State<MyHomePage> {
 
   Widget _buildKleuters(BuildContext context) {
     return SafeArea(
-      child: ListView.separated(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        itemCount: _mockMeals.length,
-        separatorBuilder: (_, _) => const Divider(height: 1),
-        itemBuilder: (context, index) {
-          return ListTile(
-            leading: Checkbox(
-              value: _selectedMeals.contains(index),
-              onChanged: (checked) {
-                setState(() {
-                  if (checked ?? false) {
-                    _selectedMeals.add(index);
-                  } else {
-                    _selectedMeals.remove(index);
-                  }
-                });
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: ListView.separated(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              itemCount: _mockMeals.length,
+              separatorBuilder: (_, _) => const Divider(height: 1),
+              itemBuilder: (context, index) {
+                return ListTile(
+                  leading: Checkbox(
+                    value: _selectedMeals.contains(index),
+                    onChanged: (checked) {
+                      setState(() {
+                        if (checked ?? false) {
+                          _selectedMeals.add(index);
+                        } else {
+                          _selectedMeals.remove(index);
+                        }
+                      });
+                    },
+                  ),
+                  title: Text(_mockMeals[index]),
+                  trailing: const Icon(Icons.edit_outlined),
+                  onTap: () => _editMeal(context, index),
+                );
               },
             ),
-            title: Text(_mockMeals[index]),
-            trailing: const Icon(Icons.edit_outlined),
-            onTap: () => _editMeal(context, index),
-          );
-        },
+          ),
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: FilledButton.icon(
+              onPressed: () => _addMeal(context),
+              icon: const Icon(Icons.add),
+              label: const Text('Add item'),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -336,9 +368,14 @@ class MealOptionsPage extends StatelessWidget {
 }
 
 class EditMealPage extends StatefulWidget {
-  const EditMealPage({super.key, required this.initialName});
+  const EditMealPage({
+    super.key,
+    required this.initialName,
+    this.title = 'Edit meal',
+  });
 
   final String initialName;
+  final String title;
 
   @override
   State<EditMealPage> createState() => _EditMealPageState();
@@ -369,7 +406,7 @@ class _EditMealPageState extends State<EditMealPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit meal')),
+      appBar: AppBar(title: Text(widget.title)),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Form(
