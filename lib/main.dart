@@ -348,11 +348,19 @@ class MealOptionsPage extends StatelessWidget {
     return availableWidth < _MealTile.width ? availableWidth : _MealTile.width;
   }
 
+  void _selectOption(BuildContext context, String option) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => MealConfirmationPage(
+          mealName: mealName,
+          mealOption: option,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
     return Scaffold(
       body: LayoutBuilder(
         builder: (context, constraints) {
@@ -367,28 +375,18 @@ class MealOptionsPage extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 12,
-                        horizontal: 16,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colorScheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        mealName,
-                        textAlign: TextAlign.center,
-                        style: textTheme.titleMedium,
-                      ),
-                    ),
+                    _MealHeader(mealName: mealName),
                     const SizedBox(height: 24),
                     Wrap(
                       alignment: WrapAlignment.center,
                       spacing: _spacing,
                       runSpacing: _spacing,
                       children: [
-                        for (final option in _options) _MealTile(name: option),
+                        for (final option in _options)
+                          _MealTile(
+                            name: option,
+                            onTap: () => _selectOption(context, option),
+                          ),
                       ],
                     ),
                     const SizedBox(height: 32),
@@ -403,6 +401,74 @@ class MealOptionsPage extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _MealHeader extends StatelessWidget {
+  const _MealHeader({required this.mealName});
+
+  final String mealName;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        vertical: 12,
+        horizontal: 16,
+      ),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        mealName,
+        textAlign: TextAlign.center,
+        style: textTheme.titleMedium,
+      ),
+    );
+  }
+}
+
+class MealConfirmationPage extends StatelessWidget {
+  const MealConfirmationPage({
+    super.key,
+    required this.mealName,
+    required this.mealOption,
+  });
+
+  final String mealName;
+  final String mealOption;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _MealTile.width * 2 + 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _MealHeader(mealName: mealName),
+                const SizedBox(height: 24),
+                Center(child: _MealTile(name: mealOption)),
+                const SizedBox(height: 32),
+                FilledButton.tonalIcon(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.arrow_back),
+                  label: const Text('Terug'),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
