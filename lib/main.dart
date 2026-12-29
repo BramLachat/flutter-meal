@@ -55,25 +55,23 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  final List<String> _mockMeals = [
-    'Margherita Pizza',
-    'Grilled Salmon',
-    'Caesar Salad',
-    'Spaghetti Bolognese',
-    'Chicken Curry',
-    'Vegetable Stir-Fry',
-    'Beef Tacos',
-    'Mushroom Risotto',
+  final List<String> _mockSchoolChildren = [
+    'Fredrik Lankreijer',
+    'Rosalina Luitjes',
+    'Willemien Mariën',
+    'Carolus van der Vinne',
+    'Gonda Veltrop',
+    'Melle Proost',
   ];
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  final Set<int> _selectedMeals = {};
+  final Set<int> _selectedSchoolChildren = {};
   int _selectedIndex = 0;
 
   Future<void> _addMeal(BuildContext context) async {
     final newName = await Navigator.of(context).push<String>(
       MaterialPageRoute(
-        builder: (_) => const EditMealPage(
+        builder: (_) => const EditSchoolChildPage(
           initialName: '',
           title: 'Kleuter toevoegen',
         ),
@@ -81,30 +79,30 @@ class _MyHomePageState extends State<MyHomePage> {
     );
     if (newName != null && mounted) {
       setState(() {
-        _mockMeals.add(newName);
+        _mockSchoolChildren.add(newName);
       });
     }
   }
 
-  void _deleteSelectedMeals() {
+  void _deleteSelectedSchoolChildren() {
     setState(() {
-      final indices = _selectedMeals.toList()..sort((a, b) => b.compareTo(a));
+      final indices = _selectedSchoolChildren.toList()..sort((a, b) => b.compareTo(a));
       for (final index in indices) {
-        _mockMeals.removeAt(index);
+        _mockSchoolChildren.removeAt(index);
       }
-      _selectedMeals.clear();
+      _selectedSchoolChildren.clear();
     });
   }
 
   Future<void> _editMeal(BuildContext context, int index) async {
     final updatedName = await Navigator.of(context).push<String>(
       MaterialPageRoute(
-        builder: (_) => EditMealPage(initialName: _mockMeals[index]),
+        builder: (_) => EditSchoolChildPage(initialName: _mockSchoolChildren[index]),
       ),
     );
     if (updatedName != null && mounted) {
       setState(() {
-        _mockMeals[index] = updatedName;
+        _mockSchoolChildren[index] = updatedName;
       });
     }
   }
@@ -134,7 +132,7 @@ class _MyHomePageState extends State<MyHomePage> {
           spacing: 16,
           runSpacing: 16,
           children: [
-            for (final name in _mockMeals)
+            for (final name in _mockSchoolChildren)
               _MealTile(
                 name: name,
                 onTap: () => _openMealOptions(context, name),
@@ -145,7 +143,7 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
-  Widget _buildKleuters(BuildContext context) {
+  Widget _buildSchoolChildren(BuildContext context) {
     return SafeArea(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -153,23 +151,23 @@ class _MyHomePageState extends State<MyHomePage> {
           Expanded(
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              itemCount: _mockMeals.length,
+              itemCount: _mockSchoolChildren.length,
               separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, index) {
                 return ListTile(
                   leading: Checkbox(
-                    value: _selectedMeals.contains(index),
+                    value: _selectedSchoolChildren.contains(index),
                     onChanged: (checked) {
                       setState(() {
                         if (checked ?? false) {
-                          _selectedMeals.add(index);
+                          _selectedSchoolChildren.add(index);
                         } else {
-                          _selectedMeals.remove(index);
+                          _selectedSchoolChildren.remove(index);
                         }
                       });
                     },
                   ),
-                  title: Text(_mockMeals[index]),
+                  title: Text(_mockSchoolChildren[index]),
                   trailing: const Icon(Icons.edit_outlined),
                   onTap: () => _editMeal(context, index),
                 );
@@ -188,14 +186,14 @@ class _MyHomePageState extends State<MyHomePage> {
                     label: const Text('Kleuter toevoegen'),
                   ),
                 ),
-                if (_selectedMeals.isNotEmpty) ...[
+                if (_selectedSchoolChildren.isNotEmpty) ...[
                   const SizedBox(width: 12),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
                       backgroundColor: Theme.of(context).colorScheme.error,
                       foregroundColor: Theme.of(context).colorScheme.onError,
                     ),
-                    onPressed: _deleteSelectedMeals,
+                    onPressed: _deleteSelectedSchoolChildren,
                     icon: const Icon(Icons.delete_outline),
                     label: const Text('Delete Selected'),
                   ),
@@ -211,7 +209,7 @@ class _MyHomePageState extends State<MyHomePage> {
   Widget _buildBody(BuildContext context) {
     return switch (_selectedIndex) {
       0 => _buildHome(context),
-      _ => _buildKleuters(context),
+      _ => _buildSchoolChildren(context),
     };
   }
 
@@ -495,8 +493,8 @@ class MealConfirmationPage extends StatelessWidget {
   }
 }
 
-class EditMealPage extends StatefulWidget {
-  const EditMealPage({
+class EditSchoolChildPage extends StatefulWidget {
+  const EditSchoolChildPage({
     super.key,
     required this.initialName,
     this.title = 'Kleuter bewerken',
@@ -506,10 +504,10 @@ class EditMealPage extends StatefulWidget {
   final String title;
 
   @override
-  State<EditMealPage> createState() => _EditMealPageState();
+  State<EditSchoolChildPage> createState() => _EditSchoolChildPageState();
 }
 
-class _EditMealPageState extends State<EditMealPage> {
+class _EditSchoolChildPageState extends State<EditSchoolChildPage> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _controller;
 
