@@ -233,6 +233,12 @@ class _MyHomePageState extends State<MyHomePage> {
   Widget _buildJufElissa(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final sortedIndices = [
+      for (var i = 0; i < _mockSchoolChildren.length; i++)
+        if (!_completedMealOptions.containsKey(i)) i,
+      for (var i = 0; i < _mockSchoolChildren.length; i++)
+        if (_completedMealOptions.containsKey(i)) i,
+    ];
 
     return SafeArea(
       child: Column(
@@ -290,15 +296,29 @@ class _MyHomePageState extends State<MyHomePage> {
                       ),
                     ],
                   ),
-                  for (var i = 0; i < _mockSchoolChildren.length; i++)
+                  for (final i in sortedIndices)
                     TableRow(
+                      decoration: _completedMealOptions.containsKey(i)
+                          ? null
+                          : BoxDecoration(
+                              color: colorScheme.errorContainer.withValues(
+                                alpha: 0.3,
+                              ),
+                            ),
                       children: [
                         Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 14,
                           ),
-                          child: Text(_mockSchoolChildren[i]),
+                          child: Text(
+                            _mockSchoolChildren[i],
+                            style: _completedMealOptions.containsKey(i)
+                                ? null
+                                : TextStyle(
+                                    color: colorScheme.onErrorContainer,
+                                  ),
+                          ),
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(
@@ -310,7 +330,7 @@ class _MyHomePageState extends State<MyHomePage> {
                             style: _completedMealOptions.containsKey(i)
                                 ? null
                                 : TextStyle(
-                                    color: colorScheme.onSurfaceVariant,
+                                    color: colorScheme.error,
                                     fontStyle: FontStyle.italic,
                                   ),
                           ),
