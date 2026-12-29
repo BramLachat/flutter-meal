@@ -66,7 +66,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final Set<int> _selectedSchoolChildren = {};
-  final Set<int> _completedSchoolChildren = {};
+  final Map<int, String> _completedMealOptions = {};
   int _selectedIndex = 0;
 
   Future<void> _addSchoolChild(BuildContext context) async {
@@ -94,15 +94,15 @@ class _MyHomePageState extends State<MyHomePage> {
       for (final index in indices) {
         _mockSchoolChildren.removeAt(index);
       }
-      final updatedCompleted = <int>{};
-      for (final completedIndex in _completedSchoolChildren) {
-        if (_selectedSchoolChildren.contains(completedIndex)) continue;
+      final updatedCompleted = <int, String>{};
+      for (final entry in _completedMealOptions.entries) {
+        if (_selectedSchoolChildren.contains(entry.key)) continue;
         final shift = _selectedSchoolChildren
-            .where((deletedIndex) => deletedIndex < completedIndex)
+            .where((deletedIndex) => deletedIndex < entry.key)
             .length;
-        updatedCompleted.add(completedIndex - shift);
+        updatedCompleted[entry.key - shift] = entry.value;
       }
-      _completedSchoolChildren
+      _completedMealOptions
         ..clear()
         ..addAll(updatedCompleted);
       _selectedSchoolChildren.clear();
@@ -123,14 +123,14 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   Future<void> _openMealOptions(BuildContext context, int index) async {
-    final confirmed = await Navigator.of(context).push<bool>(
+    final selectedOption = await Navigator.of(context).push<String>(
       MaterialPageRoute(
         builder: (_) => MealOptionsPage(childName: _mockSchoolChildren[index]),
       ),
     );
-    if (confirmed == true && mounted) {
+    if (selectedOption != null && mounted) {
       setState(() {
-        _completedSchoolChildren.add(index);
+        _completedMealOptions[index] = selectedOption;
       });
     }
   }
@@ -156,8 +156,8 @@ class _MyHomePageState extends State<MyHomePage> {
               _ImageTextTile(
                 name: _mockSchoolChildren[i],
                 // TODO @Bram: Comparing indexes here doesn't feel like a good approach
-                isCompleted: _completedSchoolChildren.contains(i),
-                onTap: _completedSchoolChildren.contains(i)
+                isCompleted: _completedMealOptions.containsKey(i),
+                onTap: _completedMealOptions.containsKey(i)
                     ? null
                     : () => _openMealOptions(context, i),
               ),
@@ -231,10 +231,8 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   Widget _buildJufElissa(BuildContext context) {
-    final absentChildren = [
-      for (var i = 0; i < _mockSchoolChildren.length; i++)
-        if (!_completedSchoolChildren.contains(i)) _mockSchoolChildren[i],
-    ];
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     return SafeArea(
       child: Column(
@@ -243,24 +241,85 @@ class _MyHomePageState extends State<MyHomePage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(
-              'Afwezigen',
-              style: Theme.of(context).textTheme.headlineSmall,
+              'Antwoorden',
+              style: textTheme.headlineSmall,
             ),
           ),
           const Divider(height: 1),
           Expanded(
-            child: absentChildren.isEmpty
-                ? const Center(child: Text('Geen afwezigen'))
-                : ListView.separated(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    itemCount: absentChildren.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (context, index) {
-                      return ListTile(
-                        title: Text(absentChildren[index]),
-                      );
-                    },
+            child: SingleChildScrollView(
+              child: Table(
+                border: TableBorder(
+                  horizontalInside: BorderSide(
+                    color: colorScheme.outlineVariant,
                   ),
+                ),
+                columnWidths: const {
+                  0: FlexColumnWidth(),
+                  1: FlexColumnWidth(),
+                },
+                children: [
+                  TableRow(
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerHighest,
+                    ),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        child: Text(
+                          'Kleuter',
+                          style: textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        child: Text(
+                          'Keuze',
+                          style: textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  for (var i = 0; i < _mockSchoolChildren.length; i++)
+                    TableRow(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          child: Text(_mockSchoolChildren[i]),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          child: Text(
+                            _completedMealOptions[i] ?? 'Afwezig',
+                            style: _completedMealOptions.containsKey(i)
+                                ? null
+                                : TextStyle(
+                                    color: colorScheme.onSurfaceVariant,
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
           ),
           const Divider(height: 1),
           Padding(
@@ -268,7 +327,7 @@ class _MyHomePageState extends State<MyHomePage> {
             child: FilledButton.icon(
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Afwezigen bevestigd')),
+                  const SnackBar(content: Text('Antwoorden bevestigd')),
                 );
               },
               icon: const Icon(Icons.check),
@@ -438,7 +497,7 @@ class MealOptionsPage extends StatelessWidget {
 
   static const List<String> _options = [
     'Warme Maaltijd',
-    'Botherhammen',
+    'Boterhammen',
     'Naar Huis',
   ];
 
@@ -462,7 +521,7 @@ class MealOptionsPage extends StatelessWidget {
       ),
     );
     if (confirmed == true && context.mounted) {
-      Navigator.of(context).pop(true);
+      Navigator.of(context).pop(option);
     }
   }
 
