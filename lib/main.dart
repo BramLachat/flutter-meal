@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -65,6 +66,7 @@ class _MyHomePageState extends State<MyHomePage> {
     'Mushroom Risotto',
   ];
 
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final Set<int> _selectedMeals = {};
   int _selectedIndex = 0;
 
@@ -222,6 +224,7 @@ class _MyHomePageState extends State<MyHomePage> {
     // fast, so that you can just rebuild anything that needs updating rather
     // than having to individually change instances of widgets.
     return Scaffold(
+      key: _scaffoldKey,
       drawerEdgeDragWidth: MediaQuery.sizeOf(context).width,
       drawer: NavigationDrawer(
         selectedIndex: _selectedIndex,
@@ -251,7 +254,17 @@ class _MyHomePageState extends State<MyHomePage> {
           ),
         ],
       ),
-      body: _buildBody(context),
+      body: CallbackShortcuts(
+        bindings: <ShortcutActivator, VoidCallback>{
+          const SingleActivator(LogicalKeyboardKey.keyS, control: true): () {
+            _scaffoldKey.currentState?.openDrawer();
+          },
+        },
+        child: Focus(
+          autofocus: true,
+          child: _buildBody(context),
+        ),
+      ),
     );
   }
 }
