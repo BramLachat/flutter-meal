@@ -466,10 +466,25 @@ class MealConfirmationPage extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 32),
-                FilledButton.tonalIcon(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.arrow_back),
-                  label: const Text('Terug'),
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.tonalIcon(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(Icons.arrow_back),
+                        label: const Text('Terug'),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () =>
+                            Navigator.of(context).popUntil((route) => route.isFirst),
+                        icon: const Icon(Icons.check),
+                        label: const Text('Bevestig'),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
