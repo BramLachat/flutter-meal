@@ -456,9 +456,15 @@ class MealConfirmationPage extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Center(child: _MealTile(name: mealName)),
-                const SizedBox(height: 24),
-                Center(child: _MealTile(name: mealOption)),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 16,
+                  runSpacing: 16,
+                  children: [
+                    _MealTile(name: mealName),
+                    _MealTile(name: mealOption),
+                  ],
+                ),
                 const SizedBox(height: 32),
                 FilledButton.tonalIcon(
                   onPressed: () => Navigator.of(context).pop(),
