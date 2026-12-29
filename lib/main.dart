@@ -65,6 +65,7 @@ class _MyHomePageState extends State<MyHomePage> {
     'Mushroom Risotto',
   ];
 
+  final Set<int> _selectedMeals = {};
   int _selectedIndex = 0;
 
   Future<void> _editMeal(BuildContext context, int index) async {
@@ -124,7 +125,24 @@ class _MyHomePageState extends State<MyHomePage> {
         separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (context, index) {
           return ListTile(
-            leading: const Icon(Icons.image_outlined),
+            leading: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Checkbox(
+                  value: _selectedMeals.contains(index),
+                  onChanged: (checked) {
+                    setState(() {
+                      if (checked ?? false) {
+                        _selectedMeals.add(index);
+                      } else {
+                        _selectedMeals.remove(index);
+                      }
+                    });
+                  },
+                ),
+                const Icon(Icons.image_outlined),
+              ],
+            ),
             title: Text(_mockMeals[index]),
             trailing: const Icon(Icons.edit_outlined),
             onTap: () => _editMeal(context, index),
