@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'pages/meal_confirmation_page.dart';
 import 'widgets/image_text_tile.dart';
 
 void main() {
@@ -535,66 +536,6 @@ class _ChildHeader extends StatelessWidget {
         childName,
         textAlign: TextAlign.center,
         style: textTheme.titleMedium,
-      ),
-    );
-  }
-}
-
-class MealConfirmationPage extends StatelessWidget {
-  const MealConfirmationPage({
-    super.key,
-    required this.childName,
-    required this.mealOption,
-  });
-
-  final String childName;
-  final String mealOption;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: ImageTextTile.width * 2 + 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 16,
-                  runSpacing: 16,
-                  children: [
-                    ImageTextTile(name: childName),
-                    ImageTextTile(name: mealOption),
-                  ],
-                ),
-                const SizedBox(height: 32),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.tonalIcon(
-                        onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(Icons.arrow_back),
-                        label: const Text('Terug'),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: () => Navigator.of(context).pop(true),
-                        icon: const Icon(Icons.check),
-                        label: const Text('Bevestig'),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
