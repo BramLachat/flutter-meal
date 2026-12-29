@@ -84,6 +84,16 @@ class _MyHomePageState extends State<MyHomePage> {
     }
   }
 
+  void _deleteSelectedMeals() {
+    setState(() {
+      final indices = _selectedMeals.toList()..sort((a, b) => b.compareTo(a));
+      for (final index in indices) {
+        _mockMeals.removeAt(index);
+      }
+      _selectedMeals.clear();
+    });
+  }
+
   Future<void> _editMeal(BuildContext context, int index) async {
     final updatedName = await Navigator.of(context).push<String>(
       MaterialPageRoute(
@@ -167,10 +177,28 @@ class _MyHomePageState extends State<MyHomePage> {
           const Divider(height: 1),
           Padding(
             padding: const EdgeInsets.all(16),
-            child: FilledButton.icon(
-              onPressed: () => _addMeal(context),
-              icon: const Icon(Icons.add),
-              label: const Text('Add item'),
+            child: Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () => _addMeal(context),
+                    icon: const Icon(Icons.add),
+                    label: const Text('Add item'),
+                  ),
+                ),
+                if (_selectedMeals.isNotEmpty) ...[
+                  const SizedBox(width: 12),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.error,
+                      foregroundColor: Theme.of(context).colorScheme.onError,
+                    ),
+                    onPressed: _deleteSelectedMeals,
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Delete Selected'),
+                  ),
+                ],
+              ],
             ),
           ),
         ],
