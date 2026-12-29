@@ -66,6 +66,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final Set<int> _selectedSchoolChildren = {};
+  final Set<int> _completedSchoolChildren = {};
   int _selectedIndex = 0;
 
   Future<void> _addSchoolChild(BuildContext context) async {
@@ -84,12 +85,26 @@ class _MyHomePageState extends State<MyHomePage> {
     }
   }
 
+  // TODO @Bram: Maybe once one child is completed the feature
+  //  to remove and updated childs should be disabled.
+  //  This can be done by not showing the "Kleuters" menu item in the sidenavbar
   void _deleteSelectedSchoolChildren() {
     setState(() {
       final indices = _selectedSchoolChildren.toList()..sort((a, b) => b.compareTo(a));
       for (final index in indices) {
         _mockSchoolChildren.removeAt(index);
       }
+      final updatedCompleted = <int>{};
+      for (final completedIndex in _completedSchoolChildren) {
+        if (_selectedSchoolChildren.contains(completedIndex)) continue;
+        final shift = _selectedSchoolChildren
+            .where((deletedIndex) => deletedIndex < completedIndex)
+            .length;
+        updatedCompleted.add(completedIndex - shift);
+      }
+      _completedSchoolChildren
+        ..clear()
+        ..addAll(updatedCompleted);
       _selectedSchoolChildren.clear();
     });
   }
@@ -107,12 +122,17 @@ class _MyHomePageState extends State<MyHomePage> {
     }
   }
 
-  void _openMealOptions(BuildContext context, String childName) {
-    Navigator.of(context).push(
+  Future<void> _openMealOptions(BuildContext context, int index) async {
+    final confirmed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => MealOptionsPage(childName: childName),
+        builder: (_) => MealOptionsPage(childName: _mockSchoolChildren[index]),
       ),
     );
+    if (confirmed == true && mounted) {
+      setState(() {
+        _completedSchoolChildren.add(index);
+      });
+    }
   }
 
   Widget _buildHome(BuildContext context) {
@@ -132,10 +152,14 @@ class _MyHomePageState extends State<MyHomePage> {
           spacing: 16,
           runSpacing: 16,
           children: [
-            for (final name in _mockSchoolChildren)
+            for (var i = 0; i < _mockSchoolChildren.length; i++)
               _ImageTextTile(
-                name: name,
-                onTap: () => _openMealOptions(context, name),
+                name: _mockSchoolChildren[i],
+                // TODO @Bram: Comparing indexes here doesn't feel like a good approach
+                isCompleted: _completedSchoolChildren.contains(i),
+                onTap: _completedSchoolChildren.contains(i)
+                    ? null
+                    : () => _openMealOptions(context, i),
               ),
           ],
         ),
@@ -206,10 +230,61 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
+  Widget _buildJufElissa(BuildContext context) {
+    final absentChildren = [
+      for (var i = 0; i < _mockSchoolChildren.length; i++)
+        if (!_completedSchoolChildren.contains(i)) _mockSchoolChildren[i],
+    ];
+
+    return SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Text(
+              'Afwezigen',
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+          ),
+          const Divider(height: 1),
+          Expanded(
+            child: absentChildren.isEmpty
+                ? const Center(child: Text('Geen afwezigen'))
+                : ListView.separated(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    itemCount: absentChildren.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      return ListTile(
+                        title: Text(absentChildren[index]),
+                      );
+                    },
+                  ),
+          ),
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: FilledButton.icon(
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Afwezigen bevestigd')),
+                );
+              },
+              icon: const Icon(Icons.check),
+              label: const Text('Bevestig'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildBody(BuildContext context) {
     return switch (_selectedIndex) {
       0 => _buildHome(context),
-      _ => _buildSchoolChildren(context),
+      1 => _buildSchoolChildren(context),
+      _ => _buildJufElissa(context),
     };
   }
 
@@ -250,6 +325,11 @@ class _MyHomePageState extends State<MyHomePage> {
             selectedIcon: Icon(Icons.groups),
             label: Text('Kleuters'),
           ),
+          const NavigationDrawerDestination(
+            icon: Icon(Icons.person_outlined),
+            selectedIcon: Icon(Icons.person),
+            label: Text('Juf Elissa'),
+          ),
         ],
       ),
       body: CallbackShortcuts(
@@ -268,12 +348,17 @@ class _MyHomePageState extends State<MyHomePage> {
 }
 
 class _ImageTextTile extends StatelessWidget {
-  const _ImageTextTile({required this.name, this.onTap});
+  const _ImageTextTile({
+    required this.name,
+    this.onTap,
+    this.isCompleted = false,
+  });
 
   static const double width = 160;
 
   final String name;
   final VoidCallback? onTap;
+  final bool isCompleted;
 
   @override
   Widget build(BuildContext context) {
@@ -285,21 +370,39 @@ class _ImageTextTile extends StatelessWidget {
       height: 180,
       child: Card(
         margin: EdgeInsets.zero,
+        elevation: isCompleted ? 0 : null,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: onTap,
+          onTap: isCompleted ? null : onTap,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
                 flex: 2,
-                child: ColoredBox(
-                  color: colorScheme.surfaceContainerHighest,
-                  child: Icon(
-                    Icons.image_outlined,
-                    size: 40,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ColoredBox(
+                      color: colorScheme.surfaceContainerHighest,
+                      child: Opacity(
+                        opacity: isCompleted ? 0.45 : 1,
+                        child: Icon(
+                          Icons.image_outlined,
+                          size: 40,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    if (isCompleted)
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: Icon(
+                          Icons.check_circle,
+                          color: colorScheme.primary,
+                        ),
+                      ),
+                  ],
                 ),
               ),
               Expanded(
@@ -307,12 +410,15 @@ class _ImageTextTile extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Center(
-                    child: Text(
-                      name,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.titleSmall,
+                    child: Opacity(
+                      opacity: isCompleted ? 0.45 : 1,
+                      child: Text(
+                        name,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.titleSmall,
+                      ),
                     ),
                   ),
                 ),
@@ -346,8 +452,8 @@ class MealOptionsPage extends StatelessWidget {
     return availableWidth < _ImageTextTile.width ? availableWidth : _ImageTextTile.width;
   }
 
-  void _selectOption(BuildContext context, String option) {
-    Navigator.of(context).push(
+  Future<void> _selectOption(BuildContext context, String option) async {
+    final confirmed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => MealConfirmationPage(
           childName: childName,
@@ -355,6 +461,9 @@ class MealOptionsPage extends StatelessWidget {
         ),
       ),
     );
+    if (confirmed == true && context.mounted) {
+      Navigator.of(context).pop(true);
+    }
   }
 
   @override
@@ -476,8 +585,7 @@ class MealConfirmationPage extends StatelessWidget {
                     const SizedBox(width: 16),
                     Expanded(
                       child: FilledButton.icon(
-                        onPressed: () =>
-                            Navigator.of(context).popUntil((route) => route.isFirst),
+                        onPressed: () => Navigator.of(context).pop(true),
                         icon: const Icon(Icons.check),
                         label: const Text('Bevestig'),
                       ),
