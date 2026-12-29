@@ -456,7 +456,7 @@ class MealConfirmationPage extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _MealHeader(mealName: mealName),
+                Center(child: _MealTile(name: mealName)),
                 const SizedBox(height: 24),
                 Center(child: _MealTile(name: mealOption)),
                 const SizedBox(height: 32),
