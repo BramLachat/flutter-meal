@@ -6,6 +6,7 @@ import 'pages/juf_elissa_page.dart';
 import 'pages/meal_options_page.dart';
 import 'pages/school_children_page.dart';
 import 'widgets/image_text_tile.dart';
+import 'widgets/side_nav_drawer.dart';
 
 void main() {
   runApp(const MyApp());
@@ -213,38 +214,13 @@ class _MyHomePageState extends State<MyHomePage> {
           ? const Color.fromRGBO(132, 209, 222, 1)
           : null,
       drawerEdgeDragWidth: MediaQuery.sizeOf(context).width,
-      drawer: NavigationDrawer(
+      drawer: SideNavDrawer(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
           setState(() {
             _selectedIndex = index;
           });
-          Navigator.of(context).pop();
         },
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(28, 16, 16, 10),
-            child: Text(
-              'Menu',
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-          ),
-          const NavigationDrawerDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: Text('Home'),
-          ),
-          const NavigationDrawerDestination(
-            icon: Icon(Icons.groups_outlined),
-            selectedIcon: Icon(Icons.groups),
-            label: Text('Kleuters'),
-          ),
-          const NavigationDrawerDestination(
-            icon: Icon(Icons.person_outlined),
-            selectedIcon: Icon(Icons.person),
-            label: Text('Juf Elissa'),
-          ),
-        ],
       ),
       body: CallbackShortcuts(
         bindings: <ShortcutActivator, VoidCallback>{
