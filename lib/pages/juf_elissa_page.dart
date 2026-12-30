@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/school_child.dart';
+
 class JufElissaPage extends StatelessWidget {
   const JufElissaPage({
     super.key,
@@ -7,7 +9,7 @@ class JufElissaPage extends StatelessWidget {
     required this.completedMealOptions,
   });
 
-  final List<String> children;
+  final List<SchoolChild> children;
   final Map<int, String> completedMealOptions;
 
   @override
@@ -93,7 +95,7 @@ class JufElissaPage extends StatelessWidget {
                             vertical: 14,
                           ),
                           child: Text(
-                            children[i],
+                            children[i].name,
                             style: completedMealOptions.containsKey(i)
                                 ? null
                                 : TextStyle(

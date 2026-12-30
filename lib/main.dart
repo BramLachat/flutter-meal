@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'models/school_child.dart';
 import 'pages/edit_school_child_page.dart';
 import 'pages/home_page.dart';
 import 'pages/juf_elissa_page.dart';
@@ -62,14 +63,15 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  final List<String> _mockSchoolChildren = [
-    'Fredrik Lankreijer',
-    'Rosalina Luitjes',
-    'Willemien Mariën',
-    'Carolus van der Vinne',
-    'Gonda Veltrop',
-    'Melle Proost',
+  final List<SchoolChild> _mockSchoolChildren = [
+    const SchoolChild(id: 1, name: 'Fredrik Lankreijer'),
+    const SchoolChild(id: 2, name: 'Rosalina Luitjes'),
+    const SchoolChild(id: 3, name: 'Willemien Mariën'),
+    const SchoolChild(id: 4, name: 'Carolus van der Vinne'),
+    const SchoolChild(id: 5, name: 'Gonda Veltrop'),
+    const SchoolChild(id: 6, name: 'Melle Proost'),
   ];
+  int _nextId = 7;
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final Set<int> _selectedSchoolChildren = {};
@@ -87,7 +89,7 @@ class _MyHomePageState extends State<MyHomePage> {
     );
     if (newName != null && mounted) {
       setState(() {
-        _mockSchoolChildren.add(newName);
+        _mockSchoolChildren.add(SchoolChild(id: _nextId++, name: newName));
       });
     }
   }
@@ -117,14 +119,15 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   Future<void> _editSchoolChild(BuildContext context, int index) async {
+    final child = _mockSchoolChildren[index];
     final updatedName = await Navigator.of(context).push<String>(
       MaterialPageRoute(
-        builder: (_) => EditSchoolChildPage(initialName: _mockSchoolChildren[index]),
+        builder: (_) => EditSchoolChildPage(initialName: child.name),
       ),
     );
     if (updatedName != null && mounted) {
       setState(() {
-        _mockSchoolChildren[index] = updatedName;
+        _mockSchoolChildren[index] = SchoolChild(id: child.id, name: updatedName);
       });
     }
   }
@@ -132,7 +135,7 @@ class _MyHomePageState extends State<MyHomePage> {
   Future<void> _openMealOptions(BuildContext context, int index) async {
     final selectedOption = await Navigator.of(context).push<String>(
       MaterialPageRoute(
-        builder: (_) => MealOptionsPage(childName: _mockSchoolChildren[index]),
+        builder: (_) => MealOptionsPage(childName: _mockSchoolChildren[index].name),
       ),
     );
     if (selectedOption != null && mounted) {

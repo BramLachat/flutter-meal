@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/school_child.dart';
+
 class SchoolChildrenPage extends StatelessWidget {
   const SchoolChildrenPage({
     super.key,
@@ -11,7 +13,7 @@ class SchoolChildrenPage extends StatelessWidget {
     required this.onDeleteSelected,
   });
 
-  final List<String> children;
+  final List<SchoolChild> children;
   final Set<int> selectedIndices;
   final void Function(int index, bool selected) onToggleSelection;
   final void Function(int index) onEdit;
@@ -35,7 +37,7 @@ class SchoolChildrenPage extends StatelessWidget {
                     value: selectedIndices.contains(index),
                     onChanged: (checked) => onToggleSelection(index, checked ?? false),
                   ),
-                  title: Text(children[index]),
+                  title: Text(children[index].name),
                   trailing: const Icon(Icons.edit_outlined),
                   onTap: () => onEdit(index),
                 );

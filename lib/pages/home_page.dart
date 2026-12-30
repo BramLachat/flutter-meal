@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/school_child.dart';
 import '../widgets/image_text_tile.dart';
 
 class HomePage extends StatelessWidget {
@@ -10,7 +11,7 @@ class HomePage extends StatelessWidget {
     required this.onSelectChild,
   });
 
-  final List<String> children;
+  final List<SchoolChild> children;
   final Map<int, String> completedMealOptions;
   final void Function(int index) onSelectChild;
 
@@ -34,7 +35,7 @@ class HomePage extends StatelessWidget {
           children: [
             for (var i = 0; i < children.length; i++)
               ImageTextTile(
-                name: children[i],
+                name: children[i].name,
                 // TODO @Bram: Comparing indexes here doesn't feel like a good approach
                 isCompleted: completedMealOptions.containsKey(i),
                 onTap: completedMealOptions.containsKey(i)
