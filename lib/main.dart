@@ -382,6 +382,9 @@ class _MyHomePageState extends State<MyHomePage> {
     // than having to individually change instances of widgets.
     return Scaffold(
       key: _scaffoldKey,
+      backgroundColor: _selectedIndex == 0
+          ? const Color.fromRGBO(132, 209, 222, 1)
+          : null,
       drawerEdgeDragWidth: MediaQuery.sizeOf(context).width,
       drawer: NavigationDrawer(
         selectedIndex: _selectedIndex,
@@ -469,6 +472,7 @@ class MealOptionsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color.fromRGBO(132, 209, 222, 1),
       body: LayoutBuilder(
         builder: (context, constraints) {
           final tilesWidth = _tilesWidth(constraints.maxWidth - 32);

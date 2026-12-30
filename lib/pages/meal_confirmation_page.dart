@@ -15,6 +15,7 @@ class MealConfirmationPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color.fromRGBO(132, 209, 222, 1),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
