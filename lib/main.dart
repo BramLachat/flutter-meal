@@ -2,10 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'pages/edit_school_child_page.dart';
+import 'pages/home_page.dart';
 import 'pages/juf_elissa_page.dart';
 import 'pages/meal_options_page.dart';
 import 'pages/school_children_page.dart';
-import 'widgets/image_text_tile.dart';
 import 'widgets/side_nav_drawer.dart';
 
 void main() {
@@ -142,41 +142,13 @@ class _MyHomePageState extends State<MyHomePage> {
     }
   }
 
-  Widget _buildHome(BuildContext context) {
-    final topPadding = MediaQuery.sizeOf(context).height * 0.05;
-
-    return SingleChildScrollView(
-      padding: EdgeInsets.only(
-        top: topPadding,
-        left: 16,
-        right: 16,
-        bottom: 16,
-      ),
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 16,
-          runSpacing: 16,
-          children: [
-            for (var i = 0; i < _mockSchoolChildren.length; i++)
-              ImageTextTile(
-                name: _mockSchoolChildren[i],
-                // TODO @Bram: Comparing indexes here doesn't feel like a good approach
-                isCompleted: _completedMealOptions.containsKey(i),
-                onTap: _completedMealOptions.containsKey(i)
-                    ? null
-                    : () => _openMealOptions(context, i),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildBody(BuildContext context) {
     return switch (_selectedIndex) {
-      0 => _buildHome(context),
+      0 => HomePage(
+          children: _mockSchoolChildren,
+          completedMealOptions: _completedMealOptions,
+          onSelectChild: (index) => _openMealOptions(context, index),
+        ),
       1 => SchoolChildrenPage(
           children: _mockSchoolChildren,
           selectedIndices: _selectedSchoolChildren,
