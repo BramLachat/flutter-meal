@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'pages/meal_confirmation_page.dart';
+import 'pages/school_children_page.dart';
 import 'widgets/image_text_tile.dart';
 
 void main() {
@@ -170,69 +171,6 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
-  Widget _buildSchoolChildren(BuildContext context) {
-    return SafeArea(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              itemCount: _mockSchoolChildren.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, index) {
-                return ListTile(
-                  leading: Checkbox(
-                    value: _selectedSchoolChildren.contains(index),
-                    onChanged: (checked) {
-                      setState(() {
-                        if (checked ?? false) {
-                          _selectedSchoolChildren.add(index);
-                        } else {
-                          _selectedSchoolChildren.remove(index);
-                        }
-                      });
-                    },
-                  ),
-                  title: Text(_mockSchoolChildren[index]),
-                  trailing: const Icon(Icons.edit_outlined),
-                  onTap: () => _editSchoolChild(context, index),
-                );
-              },
-            ),
-          ),
-          const Divider(height: 1),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () => _addSchoolChild(context),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Kleuter toevoegen'),
-                  ),
-                ),
-                if (_selectedSchoolChildren.isNotEmpty) ...[
-                  const SizedBox(width: 12),
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.error,
-                      foregroundColor: Theme.of(context).colorScheme.onError,
-                    ),
-                    onPressed: _deleteSelectedSchoolChildren,
-                    icon: const Icon(Icons.delete_outline),
-                    label: const Text('Delete Selected'),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildJufElissa(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
@@ -367,7 +305,22 @@ class _MyHomePageState extends State<MyHomePage> {
   Widget _buildBody(BuildContext context) {
     return switch (_selectedIndex) {
       0 => _buildHome(context),
-      1 => _buildSchoolChildren(context),
+      1 => SchoolChildrenPage(
+          children: _mockSchoolChildren,
+          selectedIndices: _selectedSchoolChildren,
+          onToggleSelection: (index, selected) {
+            setState(() {
+              if (selected) {
+                _selectedSchoolChildren.add(index);
+              } else {
+                _selectedSchoolChildren.remove(index);
+              }
+            });
+          },
+          onEdit: (index) => _editSchoolChild(context, index),
+          onAdd: () => _addSchoolChild(context),
+          onDeleteSelected: _deleteSelectedSchoolChildren,
+        ),
       _ => _buildJufElissa(context),
     };
   }
