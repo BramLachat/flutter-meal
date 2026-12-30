@@ -73,7 +73,7 @@ class ImageTextTile extends StatelessWidget {
                           textAlign: TextAlign.center,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: textTheme.titleSmall,
+                          style: textTheme.titleSmall?.copyWith(color: Colors.white),
                         ),
                       ),
                     ),
