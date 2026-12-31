@@ -64,14 +64,13 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   final List<SchoolChild> _mockSchoolChildren = [
-    const SchoolChild(id: 1, name: 'Fredrik Lankreijer'),
-    const SchoolChild(id: 2, name: 'Rosalina Luitjes'),
-    const SchoolChild(id: 3, name: 'Willemien Mariën'),
-    const SchoolChild(id: 4, name: 'Carolus van der Vinne'),
-    const SchoolChild(id: 5, name: 'Gonda Veltrop'),
-    const SchoolChild(id: 6, name: 'Melle Proost'),
+    const SchoolChild(id: 'f766eee0-0133-4aa3-9deb-0e4d4baaa3c4', name: 'Fredrik Lankreijer'),
+    const SchoolChild(id: 'e289bb5c-c7b0-4596-8687-374733ab0766', name: 'Rosalina Luitjes'),
+    const SchoolChild(id: 'e9d11b32-6cac-417c-b943-f04691eb899d', name: 'Willemien Mariën'),
+    const SchoolChild(id: 'af982370-46f0-41ec-a4c4-88654dcc7291', name: 'Carolus van der Vinne'),
+    const SchoolChild(id: '489c9686-4eea-4dff-82c5-d24e4206815d', name: 'Gonda Veltrop'),
+    const SchoolChild(id: 'e94365ad-f877-45ec-8336-ffae5552a0f1', name: 'Melle Proost'),
   ];
-  int _nextId = 7;
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final Set<int> _selectedSchoolChildren = {};
@@ -89,7 +88,7 @@ class _MyHomePageState extends State<MyHomePage> {
     );
     if (newName != null && mounted) {
       setState(() {
-        _mockSchoolChildren.add(SchoolChild(id: _nextId++, name: newName));
+        _mockSchoolChildren.add(SchoolChild(id: generateUuidV4(), name: newName));
       });
     }
   }
