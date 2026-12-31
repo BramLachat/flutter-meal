@@ -39,6 +39,10 @@ class MealConfirmationPage extends StatelessWidget {
                   children: [
                     Expanded(
                       child: FilledButton.tonalIcon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color.fromRGBO(132, 39, 0, 1),
+                          foregroundColor: Colors.white,
+                        ),
                         onPressed: () => Navigator.of(context).pop(),
                         icon: const Icon(Icons.arrow_back),
                         label: const Text('Terug'),
