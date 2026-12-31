@@ -93,7 +93,6 @@ class _ChildHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
@@ -102,13 +101,13 @@ class _ChildHeader extends StatelessWidget {
         horizontal: 16,
       ),
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest,
+        color: const Color.fromRGBO(1, 103, 115, 1),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         childName,
         textAlign: TextAlign.center,
-        style: textTheme.titleMedium,
+        style: textTheme.titleMedium?.copyWith(color: Colors.white),
       ),
     );
   }
