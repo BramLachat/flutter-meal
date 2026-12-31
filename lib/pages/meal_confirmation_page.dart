@@ -51,6 +51,10 @@ class MealConfirmationPage extends StatelessWidget {
                     const SizedBox(width: 16),
                     Expanded(
                       child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color.fromRGBO(68, 102, 43, 1),
+                          foregroundColor: Colors.white,
+                        ),
                         onPressed: () => Navigator.of(context).pop(true),
                         icon: const Icon(Icons.check),
                         label: const Text('Bevestig'),
