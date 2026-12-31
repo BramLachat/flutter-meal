@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
 
 import '../models/school_child.dart';
 import '../widgets/image_text_tile.dart';
@@ -12,8 +13,8 @@ class HomePage extends StatelessWidget {
   });
 
   final List<SchoolChild> children;
-  final Map<int, String> completedMealOptions;
-  final void Function(int index) onSelectChild;
+  final Map<UuidValue, String> completedMealOptions;
+  final void Function(UuidValue id) onSelectChild;
 
   @override
   Widget build(BuildContext context) {
@@ -33,14 +34,13 @@ class HomePage extends StatelessWidget {
           spacing: 16,
           runSpacing: 16,
           children: [
-            for (var i = 0; i < children.length; i++)
+            for (final child in children)
               ImageTextTile(
-                name: children[i].name,
-                // TODO @Bram: Comparing indexes here doesn't feel like a good approach
-                isCompleted: completedMealOptions.containsKey(i),
-                onTap: completedMealOptions.containsKey(i)
+                name: child.name,
+                isCompleted: completedMealOptions.containsKey(child.id),
+                onTap: completedMealOptions.containsKey(child.id)
                     ? null
-                    : () => onSelectChild(i),
+                    : () => onSelectChild(child.id),
               ),
           ],
         ),

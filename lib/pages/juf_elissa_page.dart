@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
 
 import '../models/school_child.dart';
 
@@ -10,17 +11,17 @@ class JufElissaPage extends StatelessWidget {
   });
 
   final List<SchoolChild> children;
-  final Map<int, String> completedMealOptions;
+  final Map<UuidValue, String> completedMealOptions;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final sortedIndices = [
-      for (var i = 0; i < children.length; i++)
-        if (!completedMealOptions.containsKey(i)) i,
-      for (var i = 0; i < children.length; i++)
-        if (completedMealOptions.containsKey(i)) i,
+    final sortedChildren = [
+      for (final child in children)
+        if (!completedMealOptions.containsKey(child.id)) child,
+      for (final child in children)
+        if (completedMealOptions.containsKey(child.id)) child,
     ];
 
     return SafeArea(
@@ -79,9 +80,9 @@ class JufElissaPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  for (final i in sortedIndices)
+                  for (final child in sortedChildren)
                     TableRow(
-                      decoration: completedMealOptions.containsKey(i)
+                      decoration: completedMealOptions.containsKey(child.id)
                           ? null
                           : BoxDecoration(
                               color: colorScheme.errorContainer.withValues(
@@ -95,8 +96,8 @@ class JufElissaPage extends StatelessWidget {
                             vertical: 14,
                           ),
                           child: Text(
-                            children[i].name,
-                            style: completedMealOptions.containsKey(i)
+                            child.name,
+                            style: completedMealOptions.containsKey(child.id)
                                 ? null
                                 : TextStyle(
                                     color: colorScheme.onErrorContainer,
@@ -110,8 +111,8 @@ class JufElissaPage extends StatelessWidget {
                             vertical: 14,
                           ),
                           child: Text(
-                            completedMealOptions[i] ?? 'Afwezig',
-                            style: completedMealOptions.containsKey(i)
+                            completedMealOptions[child.id] ?? 'Afwezig',
+                            style: completedMealOptions.containsKey(child.id)
                                 ? null
                                 : TextStyle(
                                     color: colorScheme.error,

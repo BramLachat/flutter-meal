@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
 
 import 'models/school_child.dart';
 import 'pages/edit_school_child_page.dart';
@@ -64,17 +65,17 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   final List<SchoolChild> _mockSchoolChildren = [
-    const SchoolChild(id: 'f766eee0-0133-4aa3-9deb-0e4d4baaa3c4', name: 'Fredrik Lankreijer'),
-    const SchoolChild(id: 'e289bb5c-c7b0-4596-8687-374733ab0766', name: 'Rosalina Luitjes'),
-    const SchoolChild(id: 'e9d11b32-6cac-417c-b943-f04691eb899d', name: 'Willemien Mariën'),
-    const SchoolChild(id: 'af982370-46f0-41ec-a4c4-88654dcc7291', name: 'Carolus van der Vinne'),
-    const SchoolChild(id: '489c9686-4eea-4dff-82c5-d24e4206815d', name: 'Gonda Veltrop'),
-    const SchoolChild(id: 'e94365ad-f877-45ec-8336-ffae5552a0f1', name: 'Melle Proost'),
+    SchoolChild(id: UuidValue.withValidation('f766eee0-0133-4aa3-9deb-0e4d4baaa3c4'), name: 'Fredrik Lankreijer'),
+    SchoolChild(id: UuidValue.withValidation('e289bb5c-c7b0-4596-8687-374733ab0766'), name: 'Rosalina Luitjes'),
+    SchoolChild(id: UuidValue.withValidation('e9d11b32-6cac-417c-b943-f04691eb899d'), name: 'Willemien Mariën'),
+    SchoolChild(id: UuidValue.withValidation('af982370-46f0-41ec-a4c4-88654dcc7291'), name: 'Carolus van der Vinne'),
+    SchoolChild(id: UuidValue.withValidation('489c9686-4eea-4dff-82c5-d24e4206815d'), name: 'Gonda Veltrop'),
+    SchoolChild(id: UuidValue.withValidation('e94365ad-f877-45ec-8336-ffae5552a0f1'), name: 'Melle Proost'),
   ];
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  final Set<int> _selectedSchoolChildren = {};
-  final Map<int, String> _completedMealOptions = {};
+  final Set<UuidValue> _selectedSchoolChildren = {};
+  final Map<UuidValue, String> _completedMealOptions = {};
   int _selectedIndex = 0;
 
   Future<void> _addSchoolChild(BuildContext context) async {
@@ -88,7 +89,7 @@ class _MyHomePageState extends State<MyHomePage> {
     );
     if (newName != null && mounted) {
       setState(() {
-        _mockSchoolChildren.add(SchoolChild(id: generateUuidV4(), name: newName));
+        _mockSchoolChildren.add(SchoolChild(id: const Uuid().v4obj(), name: newName));
       });
     }
   }
@@ -98,26 +99,15 @@ class _MyHomePageState extends State<MyHomePage> {
   //  This can be done by not showing the "Kleuters" menu item in the sidenavbar
   void _deleteSelectedSchoolChildren() {
     setState(() {
-      final indices = _selectedSchoolChildren.toList()..sort((a, b) => b.compareTo(a));
-      for (final index in indices) {
-        _mockSchoolChildren.removeAt(index);
-      }
-      final updatedCompleted = <int, String>{};
-      for (final entry in _completedMealOptions.entries) {
-        if (_selectedSchoolChildren.contains(entry.key)) continue;
-        final shift = _selectedSchoolChildren
-            .where((deletedIndex) => deletedIndex < entry.key)
-            .length;
-        updatedCompleted[entry.key - shift] = entry.value;
-      }
-      _completedMealOptions
-        ..clear()
-        ..addAll(updatedCompleted);
+      _mockSchoolChildren.removeWhere((child) => _selectedSchoolChildren.contains(child.id));
+      _completedMealOptions.removeWhere((id, _) => _selectedSchoolChildren.contains(id));
       _selectedSchoolChildren.clear();
     });
   }
 
-  Future<void> _editSchoolChild(BuildContext context, int index) async {
+  Future<void> _editSchoolChild(BuildContext context, UuidValue id) async {
+    final index = _mockSchoolChildren.indexWhere((child) => child.id == id);
+    if (index == -1) return;
     final child = _mockSchoolChildren[index];
     final updatedName = await Navigator.of(context).push<String>(
       MaterialPageRoute(
@@ -131,15 +121,17 @@ class _MyHomePageState extends State<MyHomePage> {
     }
   }
 
-  Future<void> _openMealOptions(BuildContext context, int index) async {
+  Future<void> _openMealOptions(BuildContext context, UuidValue id) async {
+    final child = _mockSchoolChildren.where((c) => c.id == id).firstOrNull;
+    if (child == null) return;
     final selectedOption = await Navigator.of(context).push<String>(
       MaterialPageRoute(
-        builder: (_) => MealOptionsPage(childName: _mockSchoolChildren[index].name),
+        builder: (_) => MealOptionsPage(childName: child.name),
       ),
     );
     if (selectedOption != null && mounted) {
       setState(() {
-        _completedMealOptions[index] = selectedOption;
+        _completedMealOptions[id] = selectedOption;
       });
     }
   }
@@ -149,21 +141,21 @@ class _MyHomePageState extends State<MyHomePage> {
       0 => HomePage(
           children: _mockSchoolChildren,
           completedMealOptions: _completedMealOptions,
-          onSelectChild: (index) => _openMealOptions(context, index),
+          onSelectChild: (id) => _openMealOptions(context, id),
         ),
       1 => SchoolChildrenPage(
           children: _mockSchoolChildren,
-          selectedIndices: _selectedSchoolChildren,
-          onToggleSelection: (index, selected) {
+          selectedIds: _selectedSchoolChildren,
+          onToggleSelection: (id, selected) {
             setState(() {
               if (selected) {
-                _selectedSchoolChildren.add(index);
+                _selectedSchoolChildren.add(id);
               } else {
-                _selectedSchoolChildren.remove(index);
+                _selectedSchoolChildren.remove(id);
               }
             });
           },
-          onEdit: (index) => _editSchoolChild(context, index),
+          onEdit: (id) => _editSchoolChild(context, id),
           onAdd: () => _addSchoolChild(context),
           onDeleteSelected: _deleteSelectedSchoolChildren,
         ),

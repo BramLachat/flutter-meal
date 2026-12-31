@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
 
 import '../models/school_child.dart';
 
@@ -6,7 +7,7 @@ class SchoolChildrenPage extends StatelessWidget {
   const SchoolChildrenPage({
     super.key,
     required this.children,
-    required this.selectedIndices,
+    required this.selectedIds,
     required this.onToggleSelection,
     required this.onEdit,
     required this.onAdd,
@@ -14,9 +15,9 @@ class SchoolChildrenPage extends StatelessWidget {
   });
 
   final List<SchoolChild> children;
-  final Set<int> selectedIndices;
-  final void Function(int index, bool selected) onToggleSelection;
-  final void Function(int index) onEdit;
+  final Set<UuidValue> selectedIds;
+  final void Function(UuidValue id, bool selected) onToggleSelection;
+  final void Function(UuidValue id) onEdit;
   final VoidCallback onAdd;
   final VoidCallback onDeleteSelected;
 
@@ -32,14 +33,15 @@ class SchoolChildrenPage extends StatelessWidget {
               itemCount: children.length,
               separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, index) {
+                final child = children[index];
                 return ListTile(
                   leading: Checkbox(
-                    value: selectedIndices.contains(index),
-                    onChanged: (checked) => onToggleSelection(index, checked ?? false),
+                    value: selectedIds.contains(child.id),
+                    onChanged: (checked) => onToggleSelection(child.id, checked ?? false),
                   ),
-                  title: Text(children[index].name),
+                  title: Text(child.name),
                   trailing: const Icon(Icons.edit_outlined),
-                  onTap: () => onEdit(index),
+                  onTap: () => onEdit(child.id),
                 );
               },
             ),
@@ -56,7 +58,7 @@ class SchoolChildrenPage extends StatelessWidget {
                     label: const Text('Kleuter toevoegen'),
                   ),
                 ),
-                if (selectedIndices.isNotEmpty) ...[
+                if (selectedIds.isNotEmpty) ...[
                   const SizedBox(width: 12),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
